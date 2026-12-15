@@ -280,7 +280,7 @@ error texts are not shown, so diagnose from the codes and the workflow definitio
 Typical causes: a template that references a missing node or field (renders empty), a
 `rag_query` KB that is not `ready`, a model id that is not available to the organization, a
 disabled capability or expired connection (`connections test <provider> --json`), a `code` node
-in production (sandbox stopped), an `agent` node with `configured_capabilities` on a run without
+while the sandbox is unavailable (`platform health --json` reports `sandbox_available`), an `agent` node with `configured_capabilities` on a run without
 a user. Fix the JSON, `workflows update <workflow-id> --config-file workflow.json` (approval),
 and re-run.
 
@@ -444,7 +444,7 @@ example workflow does.
 | `logout` while `AKAITTO_API_KEY` is set | `logout` does nothing: the saved OAuth profile stays and the server session stays open | `unset AKAITTO_API_KEY`, then `logout` |
 | Exit `2` from `workflows validate` | Graph or `data` breaks the registry contract | Read `issues`, fix, re-validate |
 | Run `failed` | A node errored | Follow Debugging and Observability above |
-| Upload never `ready` | Parser or antivirus unavailable (in production the sandbox is stopped, so file ingestion fails) | `knowledge documents list <kb-id> --json`; report the status |
+| Upload never `ready` | Parser or antivirus unavailable (`platform health --json` reports `sandbox_available`) | `knowledge documents list <kb-id> --json`; report the status |
 
 ## Human Approval Gates
 
@@ -471,7 +471,6 @@ something in the organization:
 
 - **Platform login:** interactive login supports Google and GitHub; unattended skills should use API keys.
 - **CLI-only writes:** API keys, capabilities and deployment credential secrets are managed only in the web app.
-- **Production sandbox:** stopped today, so `code` nodes and file ingestion are unavailable in production.
 - **Manual trigger runs:** `connection_trigger` workflows need `--entry-node` and a simulated payload passed with `--input <file>` (production Gmail polling is background).
 - **Validation:** checks the graph against the registry, not the organization: a valid file can still name a model or knowledge base that does not exist.
 - **Execution detail:** use `workflows executions get`; organization/workflow scope is enforced by the backend.
