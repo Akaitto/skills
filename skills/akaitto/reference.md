@@ -22,7 +22,6 @@ akaitto <command> --json
 | `2` | Validation failed |
 | `3` | Server `401`: credential invalid, expired or revoked |
 | `4` | Resource not found |
-| `5` | Confirmed contract gap (today: the browser-to-CLI OAuth login is unavailable on this API); do not retry, use `AKAITTO_API_KEY` |
 
 ## Discover
 
@@ -39,7 +38,7 @@ akaitto <command> --json
 
 | Command | Notes |
 | --- | --- |
-| `login` | Browser sign-in with `--provider <google\|github>` (default `google`) and a loopback callback on `127.0.0.1`; `--port` (default 17891) |
+| `login` | Prints a link to the Akaitto app and a code; the user approves it there and the CLI collects the session |
 | `logout` | Clears the saved OAuth profile; does nothing while `AKAITTO_API_KEY` is set |
 | `whoami` | User session only; rejects API keys. Shows the organization and role, not the email or name |
 | `account usage` | |
@@ -241,8 +240,7 @@ traces, analytics, evaluations or training.
 ## Validation and supported behavior
 
 `workflows validate` validates locally; it does not ask the backend or certify
-runtime readiness.  Exit **5** reports a confirmed
-backend contract gap, not an expected result of every local validation or login.
+runtime readiness.
 
 The `@akaitto/cli` package README covers authentication, authorization and exit codes;
 `akaitto --help` lists the supported commands.

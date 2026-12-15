@@ -6,7 +6,7 @@ End-to-end checklist for the example workflow in `gmail-kb-triage-workflow.json`
 
 - Akaitto reachable: `platform health --json`.
 - `AKAITTO_API_URL` set to the instance (`http://localhost:8180` in local development).
-- `AKAITTO_API_KEY=<api-key>` for automation, or interactive `akaitto login` with Google/GitHub PKCE; see the `@akaitto/cli` package README.
+- `AKAITTO_API_KEY=<api-key>` for automation, or interactive `akaitto login`, which the user approves in the Akaitto app; see the `@akaitto/cli` package README.
 
 ## Checklist
 

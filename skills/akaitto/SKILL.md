@@ -55,8 +55,9 @@ from disk to Akaitto without you reading it).
    npm install -g @akaitto/cli
    akaitto --version
    ```
-   This skill needs version `0.1.4` or later. An older CLI prints its help instead of a version:
-   ask the user before updating it with the same install command.
+   This skill needs version `0.1.5` or later; an older CLI cannot sign in. If it prints an
+   older version, or its help instead of a version, ask the user before updating it with the
+   same install command.
 2. Pick the backend. Give the origin only, **without** `/v1`; the CLI adds it.
 
    | Target | `AKAITTO_API_URL` | Check |
@@ -82,9 +83,11 @@ from disk to Akaitto without you reading it).
 treat every write as real customer data and usage: it consumes the plan's quotas and credits
 (`account usage --json`).
 
-Prefer **API-key auth** for unattended skills. Interactive `akaitto login --provider google` (or
-`--provider github`; `google` is the default) signs in with that account in the browser; the backend refuses it for accounts
-with two-factor authentication enabled, so those operators use an API key.
+Prefer **API-key auth** for unattended skills. Interactive `akaitto login` prints a link to the
+Akaitto app and a short code: give both to the user, who opens the link in their own browser,
+checks the code and approves it; the CLI then collects its session from the API. Nothing returns
+to your machine, so it works wherever you run. Never approve the request yourself, and never
+open the link in a browser you control.
 Verify an API key with `akaitto discover models --capability chat --json` and the
 `models:read` scope. Exit code `0` is success even for an empty list. `whoami` requires
 a user session and rejects API keys. API keys are created and revoked by an organization admin in the web app's API Keys page; the
@@ -421,7 +424,6 @@ example workflow does.
 | `2` | Validation failed: local check, API `400`/`422`, or a missing `--yes` | Fix the input, re-validate; add `--yes` only after approval |
 | `3` | Server `401` (bad, expired or revoked credential) | Set `AKAITTO_API_KEY` or log in (an organization mismatch is a `403`, exit `1`) |
 | `4` | Not found | Check ids/keys |
-| `5` | Confirmed contract gap (today: the browser-to-CLI OAuth login is unavailable on this API) | Do not retry; switch to `AKAITTO_API_KEY` and report the gap |
 
 ## Troubleshooting
 
@@ -436,9 +438,7 @@ example workflow does.
 | Public route returns `404` after publish | Deployment or workflow not active | `workflows activate`, then `deployments update <deployment-id> --active` (approval) |
 | `deployments update --active` exits `2` with `missing_capabilities` | No active client with an unexpired credential, invoke scope and route access | Create a client, ask a person to issue its credential in the web app, retry |
 | HTTP `429` | Rate limit or plan quota | Rate limit: wait for the next minute. Quota (`account usage --json`): stop and report; do not loop |
-| `login` exits `5` | Loopback port busy (default 17891) or CLI login unavailable on this API (`404`) | Retry with `--port <n>`; otherwise use an API key |
-| `login` exits `1` | Login provider not configured on the backend (`503`) | Use an API key or ask an admin to configure the provider |
-| `login` exits `3` | Account has two-factor auth, is not linked to that provider, or the organization blocks social login (`401`) | Use an API key |
+| `login` exits `1`, "refused in the Akaitto app" or "expired" | The user chose "Not mine", or did not approve within ten minutes | Run `login` again and give the user the new link and code |
 | Commands using the saved login fail after a while | The saved login session expired and its refresh failed | Run `login` again, or use `AKAITTO_API_KEY`. With a session about to expire, every command except `login`, `logout` and `--help` (including `workflows validate` and `discover`) refreshes it first; API-key commands skip the refresh |
 | `workflows run --wait` exits `1` after about 2 minutes | The run is still going; the CLI stopped polling | `workflows executions get <workflow-id> <execution-id> --json` |
 | `logout` while `AKAITTO_API_KEY` is set | `logout` does nothing: the saved OAuth profile stays and the server session stays open | `unset AKAITTO_API_KEY`, then `logout` |
