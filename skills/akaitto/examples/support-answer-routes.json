@@ -1,0 +1,11 @@
+{
+  "routes": [
+    {
+      "path": "/support",
+      "method": "POST",
+      "entry_node_id": "question_in",
+      "response_node_id": "api_response",
+      "description": "Answer one customer question"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "binding_key": "gmail.trigger.new_email",
+  "event_id": "evt_cli_test_1",
+  "data": {
+    "id": "18c0f5a2b3d4e5f6",
+    "thread_id": "18c0f5a2b3d4e5f6",
+    "label_ids": [
+      "INBOX",
+      "UNREAD"
+    ],
+    "headers": {
+      "Subject": "Test",
+      "From": "Lead <lead@example.com>",
+      "To": "support@example.com",
+      "Date": "Tue, 08 Dec 2026 09:00:00 +0000"
+    }
+  }
+}
